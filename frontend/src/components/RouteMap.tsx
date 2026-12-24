@@ -24,7 +24,7 @@ import {
   setRouteData,
 } from "../map/routeLayers";
 import { loadStyle } from "../map/style";
-import type { Corridor, Plan, Route } from "../types";
+import type { Corridor, Endpoints, Place, Plan, Route } from "../types";
 import { CheckpointDetails } from "./CheckpointDetails";
 
 setWorkerUrl(workerUrl);
@@ -36,13 +36,28 @@ interface Props {
   corridor: Corridor | null;
   hour: number;
   layer: HeatLayer;
+  places: Endpoints;
+  picking: boolean;
+  onPick: (lat: number, lon: number) => void;
   selectedId: string;
   onSelect: (id: string) => void;
   focused: number | null;
   onFocus: (index: number | null) => void;
 }
 
-export function RouteMap({ plan, corridor, hour, layer, selectedId, onSelect, focused, onFocus }: Props) {
+export function RouteMap({
+  plan,
+  corridor,
+  hour,
+  layer,
+  places,
+  picking,
+  onPick,
+  selectedId,
+  onSelect,
+  focused,
+  onFocus,
+}: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [raster, setRaster] = useState<CorridorRaster | null>(null);
@@ -79,7 +94,17 @@ export function RouteMap({ plan, corridor, hour, layer, selectedId, onSelect, fo
   }, []);
 
   useEffect(() => {
-    if (!map) return;
+    if (!map || !picking) return;
+    onFocus(null);
+    const subscription = map.on("click", ({ lngLat }) => {
+      const { lat, lng } = lngLat.wrap();
+      onPick(lat, lng);
+    });
+    return () => subscription.unsubscribe();
+  }, [map, picking, onPick, onFocus]);
+
+  useEffect(() => {
+    if (!map || picking) return; // while picking, a click on a route sets a point
     const pointer = (cursor: string) => () => void (map.getCanvas().style.cursor = cursor);
     const click = (event: MapLayerMouseEvent) => {
       const hits = map.queryRenderedFeatures(event.point, { layers: [...CHECKPOINT_LAYERS, ROUTE_HIT_LAYER] });
@@ -92,8 +117,14 @@ export function RouteMap({ plan, corridor, hour, layer, selectedId, onSelect, fo
       map.on("mouseenter", ROUTE_HIT_LAYER, pointer("pointer")),
       map.on("mouseleave", ROUTE_HIT_LAYER, pointer("")),
     ];
-    return () => subscriptions.forEach((subscription) => subscription.unsubscribe());
-  }, [map, onSelect, onFocus]);
+    return () => {
+      pointer("")();
+      subscriptions.forEach((subscription) => subscription.unsubscribe());
+    };
+  }, [map, picking, onSelect, onFocus]);
+
+  useEffect(() => showEndpoint(map, places.origin, "Origin"), [map, places.origin]);
+  useEffect(() => showEndpoint(map, places.destination, "Destination"), [map, places.destination]);
 
   useEffect(() => {
     if (!map || !plan) return;
@@ -101,15 +132,6 @@ export function RouteMap({ plan, corridor, hour, layer, selectedId, onSelect, fo
     const bounds = new LngLatBounds();
     plan.routes.flatMap(routeLine).forEach((point) => bounds.extend(point));
     map.fitBounds(bounds, { padding: fitPadding(map), duration: 900 });
-
-    const first = plan.routes[0].checkpoints[0];
-    const last = plan.routes[0].checkpoints[plan.routes[0].checkpoints.length - 1];
-    const markers = [
-      new Marker({ element: endpoint("Start"), anchor: "bottom" }).setLngLat([first.lon, first.lat]),
-      new Marker({ element: endpoint("End"), anchor: "bottom" }).setLngLat([last.lon, last.lat]),
-    ];
-    markers.forEach((marker) => marker.addTo(map));
-    return () => markers.forEach((marker) => marker.remove());
   }, [map, plan]);
 
   useEffect(() => {
@@ -165,7 +187,7 @@ export function RouteMap({ plan, corridor, hour, layer, selectedId, onSelect, fo
 
   return (
     <>
-      <div ref={container} className="map" />
+      <div ref={container} className={picking ? "map picking" : "map"} />
       {checkpoint && createPortal(<CheckpointDetails checkpoint={checkpoint} />, popupNode)}
     </>
   );
@@ -178,11 +200,15 @@ function fitPadding(map: MapLibre) {
   return { top: 70, left: side, right: side, bottom: clientHeight > 500 ? 210 : 40 };
 }
 
-function endpoint(text: string) {
+/** Marks the origin or destination, bringing it into view if it was chosen elsewhere. */
+function showEndpoint(map: MapLibre | null, place: Place | null, text: string) {
+  if (!map || !place) return;
   const element = document.createElement("div");
   element.className = "endpoint";
   element.textContent = text;
-  return element;
+  const marker = new Marker({ element, anchor: "bottom", offset: [0, -6] }).setLngLat([place.lon, place.lat]).addTo(map);
+  if (!map.getBounds().contains(marker.getLngLat())) map.panTo(marker.getLngLat());
+  return () => void marker.remove();
 }
 
 function routeLabel(route: Route, selected: boolean, onSelect: (id: string) => void) {

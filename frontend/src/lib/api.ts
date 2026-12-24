@@ -31,6 +31,9 @@ export const wakeServer = () => request("/api/health").catch(() => undefined);
 export const searchPlaces = (query: string, signal: AbortSignal) =>
   request<Place[]>(`/api/places?q=${encodeURIComponent(query)}`, { signal });
 
+export const placeAt = (lat: number, lon: number, signal: AbortSignal) =>
+  request<Place>(`/api/places/at?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`, { signal });
+
 export const createPlan = (trip: TripRequest, signal: AbortSignal) =>
   post<Plan>("/api/plans", trip, signal);
 

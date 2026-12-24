@@ -35,14 +35,22 @@ button { cursor: pointer; }
 .place, .interval, .primary, .form-status { grid-column: 1 / -1; }
 .field { position: relative; }
 .field label, .field legend { display: block; margin-bottom: 4px; font-weight: 500; font-size: 0.9rem; }
-.field > input {
+.field input:not([type="radio"]) {
   width: 100%; height: 44px; padding: 0 12px; background: var(--surface);
   border: 1px solid #9fb0b4; border-radius: 6px;
 }
 .field-status, .form-status { font-size: 0.875rem; color: #a11c27; }
 .form-status:empty, .field-status:empty { display: none; }
+.place-row { display: flex; gap: 8px; }
+.pick {
+  display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; flex: none;
+  background: var(--surface); border: 1px solid #9fb0b4; border-radius: 6px; font-weight: 500;
+}
+.pick svg { width: 16px; fill: currentColor; }
+.pick:hover { border-color: var(--ink); }
+.pick[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .place ul {
-  position: absolute; z-index: 5; inset: calc(100% + 4px) 0 auto; overflow: hidden;
+  position: absolute; z-index: 5; inset: 72px 0 auto; overflow: hidden;
   background: var(--surface); border-radius: 6px; box-shadow: 0 8px 24px rgb(16 39 47 / 0.22);
 }
 .place li { padding: 11px 12px; cursor: pointer; }
@@ -152,6 +160,20 @@ button { cursor: pointer; }
 .route-label[aria-pressed="true"] { z-index: 2; box-shadow: 0 0 0 2px var(--ink), 0 2px 8px rgb(16 39 47 / 0.35); }
 .route-label[aria-pressed="true"] strong { background: var(--ink); color: #fff; }
 
+.endpoint { pointer-events: none; }
+.endpoint::after {
+  content: ""; position: absolute; top: 100%; left: 50%; translate: -50%;
+  border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0;
+}
+.map.picking .maplibregl-canvas-container { cursor: crosshair; }
+.map.picking .maplibregl-marker { pointer-events: none; }
+.pick-banner {
+  position: absolute; z-index: 4; top: 14px; left: 50%; translate: -50%; display: flex; align-items: center;
+  gap: 14px; padding: 8px 8px 8px 16px; color: #fff; background: var(--ink); border-radius: 10px;
+  white-space: nowrap; box-shadow: 0 6px 24px rgb(16 39 47 / 0.3);
+}
+.pick-banner button { padding: 6px 12px; border: 0; border-radius: 6px; color: var(--ink); background: #fff; font-weight: 600; }
+
 .maplibregl-popup { z-index: 3; }
 .maplibregl-popup-content { padding: 12px 14px; border-radius: 8px; font: 0.9rem/1.4 Barlow, sans-serif; }
 .details { min-width: 190px; }
@@ -190,6 +212,7 @@ button { cursor: pointer; }
   .masthead, .trip, .answer, .panel > .alert { order: 1; }
   .map-panel { order: 2; height: 78dvh; min-height: 520px; }
   .results { order: 3; padding-top: 18px; }
+  .pick-banner { left: 8px; translate: none; padding-left: 12px; gap: 10px; font-size: 0.9rem; }
   .forecast { inset: auto 8px 30px; padding: 10px 12px; }
   .forecast-row { flex-wrap: wrap; }
   .forecast .segmented { width: 100%; }

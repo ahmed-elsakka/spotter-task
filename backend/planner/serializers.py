@@ -11,10 +11,13 @@ from .timezones import timezone_at
 MAX_LOAD_LB = 80_000
 
 
-class PlaceSerializer(serializers.Serializer):
-    label = serializers.CharField(max_length=200)
+class PointSerializer(serializers.Serializer):
     lat = serializers.FloatField(min_value=-90, max_value=90)
     lon = serializers.FloatField(min_value=-180, max_value=180)
+
+
+class PlaceSerializer(PointSerializer):
+    label = serializers.CharField(max_length=200)
 
 
 class PlanRequestSerializer(serializers.Serializer):

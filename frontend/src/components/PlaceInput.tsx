@@ -6,10 +6,14 @@ interface Props {
   label: string;
   value: Place | null;
   onChange: (place: Place | null) => void;
+  picking: boolean;
+  onTogglePicking: () => void;
+  /** Progress or problem with a point picked on the map. */
+  pickStatus: string;
 }
 
-/** A combobox: typing searches, and only a chosen suggestion counts as a value. */
-export function PlaceInput({ label, value, onChange }: Props) {
+/** A search box with suggestions, plus a button to pick the place on the map instead. */
+export function PlaceInput({ label, value, onChange, picking, onTogglePicking, pickStatus }: Props) {
   const id = useId();
   const [text, setText] = useState(value?.label ?? "");
   const [options, setOptions] = useState<Place[]>([]);
@@ -37,14 +41,20 @@ export function PlaceInput({ label, value, onChange }: Props) {
     };
   }, [text]);
 
-  function choose(place: Place) {
+  // Runs for a chosen suggestion and for a place picked on the map.
+  useEffect(() => {
+    if (!value) return;
     typed.current = false;
-    setText(place.label);
+    setText(value.label);
     setOptions([]);
     setOpen(false);
     setStatus("");
-    onChange(place);
-  }
+  }, [value]);
+
+  // A failed pick clears the value: do not leave its coordinates looking like an accepted place.
+  useEffect(() => {
+    if (!value && !typed.current) setText("");
+  }, [value]);
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (!open || !options.length) return;
@@ -54,7 +64,7 @@ export function PlaceInput({ label, value, onChange }: Props) {
       setActive((active + step + options.length) % options.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      choose(options[active]);
+      onChange(options[active]);
     } else if (event.key === "Escape") {
       setOpen(false);
     }
@@ -64,36 +74,50 @@ export function PlaceInput({ label, value, onChange }: Props) {
   return (
     <div className="field place">
       <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        role="combobox"
-        aria-expanded={expanded}
-        aria-controls={`${id}-list`}
-        aria-activedescendant={expanded ? `${id}-${active}` : undefined}
-        aria-autocomplete="list"
-        autoComplete="off"
-        placeholder="City, address or ZIP"
-        required
-        value={text}
-        onChange={(event) => {
-          typed.current = true;
-          setText(event.target.value);
-          setOptions([]);
-          setStatus("");
-          setOpen(true);
-          onChange(null);
-        }}
-        onFocus={(event) => {
-          setOpen(true);
-          event.target.select();
-        }}
-        onBlur={() => {
-          setOpen(false);
-          // Leaving the field with a match on screen accepts the highlighted one.
-          if (!value && options.length) choose(options[active]);
-        }}
-        onKeyDown={onKeyDown}
-      />
+      <div className="place-row">
+        <input
+          id={id}
+          role="combobox"
+          aria-expanded={expanded}
+          aria-controls={`${id}-list`}
+          aria-activedescendant={expanded ? `${id}-${active}` : undefined}
+          aria-autocomplete="list"
+          autoComplete="off"
+          placeholder="Search city, address or ZIP"
+          required
+          value={text}
+          onChange={(event) => {
+            typed.current = true;
+            setText(event.target.value);
+            setOptions([]);
+            setStatus("");
+            setOpen(true);
+            onChange(null);
+          }}
+          onFocus={(event) => {
+            setOpen(true);
+            event.target.select();
+          }}
+          onBlur={() => {
+            setOpen(false);
+            // Leaving the field with a match on screen accepts the highlighted one.
+            if (!value && options.length) onChange(options[active]);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <button
+          type="button"
+          className="pick"
+          aria-pressed={picking}
+          aria-label={`Pick the ${label.toLowerCase()} on the map`}
+          onClick={onTogglePicking}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 1.5a6 6 0 0 0-6 6c0 4.3 6 11 6 11s6-6.7 6-11a6 6 0 0 0-6-6Zm0 8.3a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" />
+          </svg>
+          Map
+        </button>
+      </div>
       {expanded && (
         <ul id={`${id}-list`} role="listbox" aria-label={label}>
           {options.map((place, index) => (
@@ -105,7 +129,7 @@ export function PlaceInput({ label, value, onChange }: Props) {
               onPointerEnter={() => setActive(index)}
               onPointerDown={(event) => {
                 event.preventDefault();
-                choose(place);
+                onChange(place);
               }}
             >
               {place.label}
@@ -114,7 +138,7 @@ export function PlaceInput({ label, value, onChange }: Props) {
         </ul>
       )}
       <p className="field-status" role="status">
-        {status}
+        {status || pickStatus}
       </p>
     </div>
   );

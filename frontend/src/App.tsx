@@ -5,6 +5,7 @@ import { RecommendationSign } from "./components/RecommendationSign";
 import { RouteCard } from "./components/RouteCard";
 import { TripForm } from "./components/TripForm";
 import { createPlan, fetchCorridor, wakeServer } from "./lib/api";
+import { useEndpoints } from "./lib/useEndpoints";
 import type { Corridor, Plan, TripRequest } from "./types";
 
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
@@ -17,6 +18,7 @@ export function App() {
   const [focused, setFocused] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const endpoints = useEndpoints();
   const running = useRef<AbortController | null>(null);
   const answer = useRef<HTMLDivElement>(null);
 
@@ -70,7 +72,7 @@ export function App() {
           <h1>Weather-aware truck routing</h1>
           <p>Three routes, checked against the forecast for when your truck gets there.</p>
         </header>
-        <TripForm onSubmit={submit} loading={loading} />
+        <TripForm endpoints={endpoints} onSubmit={submit} loading={loading} />
         {error && (
           <p className="alert" role="alert">
             {error}
@@ -113,6 +115,7 @@ export function App() {
         )}
       </aside>
       <MapPanel
+        endpoints={endpoints}
         plan={plan}
         corridor={corridor}
         corridorError={corridorError}

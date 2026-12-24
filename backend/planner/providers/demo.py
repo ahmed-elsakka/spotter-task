@@ -4,7 +4,7 @@ import time
 
 import numpy as np
 
-from planner.geometry import METERS_PER_MILE, cumulative_miles
+from planner.geometry import METERS_PER_MILE, cumulative_miles, haversine
 
 from .base import HOUR, Forecast, Place, ProviderRoute
 
@@ -46,6 +46,15 @@ class DemoProvider:
     def search_places(self, query):
         words = query.lower().replace(",", " ").split()
         return [c for c in CITIES if all(word in c.label.lower() for word in words)][:6]
+
+    def place_at(self, lat, lon):
+        def miles_away(city):
+            return haversine((lat, lon), (city.lat, city.lon))
+
+        nearest = min(CITIES, key=miles_away)
+        if miles_away(nearest) > 400:
+            return None
+        return Place(f"Near {nearest.label}", lat, lon)
 
     def routes(self, origin, destination, departure, load_lb, via=None, alternatives=0):
         return [self._route(origin, destination, *shape) for shape in SHAPES]

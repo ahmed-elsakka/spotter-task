@@ -52,6 +52,14 @@ class TomTomProvider:
             if result.get("address", {}).get("freeformAddress")
         ]
 
+    def place_at(self, lat, lon):
+        """Name a point picked on the map, or None if it is not near a US address or road."""
+        data = self._get(f"/search/2/reverseGeocode/{lat:.6f},{lon:.6f}.json", {})
+        address = next((item["address"] for item in data.get("addresses", [])), {})
+        if address.get("countryCode") != "US":
+            return None
+        return Place(address.get("freeformAddress") or f"{lat:.4f}, {lon:.4f}", lat, lon)
+
     def routes(self, origin, destination, departure, load_lb, via=None, alternatives=0):
         """Truck routes between two (lat, lon) points.
 

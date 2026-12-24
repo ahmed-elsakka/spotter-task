@@ -89,6 +89,20 @@ def test_places():
     assert APIClient().get("/api/places?q=c").json() == []
 
 
+def test_place_at_names_a_point_on_the_map():
+    place = APIClient().get("/api/places/at?lat=41.5&lon=-87.9").json()
+    assert place == {"label": "Near Chicago, IL", "lat": 41.5, "lon": -87.9}
+
+
+@pytest.mark.parametrize(
+    "point, status", [("lat=30&lon=-40", 422), ("lat=95&lon=0", 400), ("", 400)]
+)
+def test_place_at_rejects_unusable_points(point, status):
+    response = APIClient().get(f"/api/places/at?{point}")
+    assert response.status_code == status
+    assert response.json()["error"]
+
+
 def test_corridor_covers_0_to_48_hours():
     path = [[CHICAGO["lon"], CHICAGO["lat"]], [DENVER["lon"], DENVER["lat"]]]
     body = APIClient().post("/api/corridor", {"paths": [path]}, format="json").json()

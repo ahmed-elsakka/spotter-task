@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { useEndpoints } from "../lib/useEndpoints";
 import type { HeatLayer } from "../map/corridorRaster";
 import type { Corridor, Plan } from "../types";
 import { ForecastBar } from "./ForecastBar";
 import { RouteMap } from "./RouteMap";
 
 interface Props {
+  endpoints: ReturnType<typeof useEndpoints>;
   plan: Plan | null;
   corridor: Corridor | null;
   corridorError: string;
@@ -16,15 +18,45 @@ interface Props {
 }
 
 /** Holds the slider position here, so that dragging it never re-renders the side panel. */
-export function MapPanel({ plan, corridor, corridorError, onRetryCorridor, ...map }: Props) {
+export function MapPanel({ endpoints, plan, corridor, corridorError, onRetryCorridor, ...map }: Props) {
   const [hour, setHour] = useState(0);
   const [layer, setLayer] = useState<HeatLayer>("risk");
   useEffect(() => setHour(0), [plan]);
 
+  const { places, picking, setPicking, pick } = endpoints;
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a phone the map is below the form.
+    if (picking) panel.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [picking]);
+  const pickPoint = useCallback(
+    (lat: number, lon: number) => {
+      if (picking) pick(picking, lat, lon);
+    },
+    [picking, pick],
+  );
+
   return (
-    <main className="map-panel">
-      <RouteMap plan={plan} corridor={corridor} hour={hour} layer={layer} {...map} />
-      {plan && (
+    <main className="map-panel" ref={panel}>
+      <RouteMap
+        plan={plan}
+        corridor={corridor}
+        hour={hour}
+        layer={layer}
+        places={places}
+        picking={picking !== null}
+        onPick={pickPoint}
+        {...map}
+      />
+      {picking && (
+        <div className="pick-banner" role="status">
+          <span>
+            Click the map to set the <strong>{picking}</strong>
+          </span>
+          <button onClick={() => setPicking(null)}>Cancel</button>
+        </div>
+      )}
+      {plan && !picking && (
         <ForecastBar
           plan={plan}
           route={plan.routes.find((route) => route.id === map.selectedId)}

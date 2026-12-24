@@ -40,6 +40,8 @@ cd frontend && npm test && npm run build
 
 ## How it works
 
+The origin and destination can be searched by name or picked on the map. A picked point is named with TomTom's reverse geocoding, and must be near a US address or road.
+
 1. **Routes** (`route_options.py`). TomTom is asked for truck routes with alternatives, using the size and gross weight of a 53 ft tractor-trailer. Routes that overlap another by 90% or take over 1.5 times as long as the fastest are dropped. If fewer than three remain, the app asks for routes through an area on each side of the fastest one. If there still aren't three, it says so.
 2. **Checkpoints** (`checkpoints.py`). Each route is sampled every 10, 25 or 50 miles, plus the destination. ETAs come from TomTom's time and distance progress along the route, not from an average speed.
 3. **Weather** (`providers/open_meteo.py`). Each checkpoint uses the forecast for the hour the truck arrives.

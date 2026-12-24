@@ -123,3 +123,24 @@ def test_tomtom_failure_never_exposes_the_key(get, api_key, caplog):
     with pytest.raises(UpstreamError) as error:
         tomtom_routes()
     assert "secret-key" not in str(error.value) + caplog.text
+
+
+@pytest.mark.parametrize(
+    "addresses, label",
+    [
+        (
+            [{"address": {"countryCode": "US", "freeformAddress": "Main St, Omaha"}}],
+            "Main St, Omaha",
+        ),
+        ([{"address": {"countryCode": "US"}}], "41.2000, -96.0000"),
+        ([{"address": {"countryCode": "CA", "freeformAddress": "Toronto"}}], None),
+        ([], None),
+    ],
+)
+@patch("planner.providers.tomtom.requests.get")
+def test_tomtom_place_at(get, api_key, addresses, label):
+    get.return_value = response(body={"addresses": addresses})
+    place = TomTomProvider().place_at(41.2, -96.0)
+    assert (place and place.label) == label
+    if place:
+        assert (place.lat, place.lon) == (41.2, -96.0)

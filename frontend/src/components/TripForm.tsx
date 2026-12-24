@@ -1,20 +1,24 @@
 import { useEffect, useState } from "react";
 import { defaultDeparture } from "../lib/format";
-import type { Place, TripRequest } from "../types";
+import type { useEndpoints } from "../lib/useEndpoints";
+import type { Endpoint, TripRequest } from "../types";
 import { PlaceInput } from "./PlaceInput";
 
 const INTERVALS = [10, 25, 50];
-const CHICAGO: Place = { label: "Chicago, IL", lat: 41.87819, lon: -87.62979 };
-const DENVER: Place = { label: "Denver, CO", lat: 39.73924, lon: -104.99025 };
+const ENDPOINTS: { key: Endpoint; label: string }[] = [
+  { key: "origin", label: "Origin" },
+  { key: "destination", label: "Destination" },
+];
 
 interface Props {
+  endpoints: ReturnType<typeof useEndpoints>;
   onSubmit: (trip: TripRequest) => void;
   loading: boolean;
 }
 
-export function TripForm({ onSubmit, loading }: Props) {
-  const [origin, setOrigin] = useState<Place | null>(CHICAGO);
-  const [destination, setDestination] = useState<Place | null>(DENVER);
+export function TripForm({ endpoints, onSubmit, loading }: Props) {
+  const { places, setPlace, picking, setPicking, status } = endpoints;
+  const { origin, destination } = places;
   const [departure, setDeparture] = useState(defaultDeparture);
   const [load, setLoad] = useState("42000");
   const [interval, setIntervalMiles] = useState(25);
@@ -24,7 +28,7 @@ export function TripForm({ onSubmit, loading }: Props) {
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!origin || !destination) {
-      setProblem(`Choose the ${origin ? "destination" : "origin"} from the list of suggestions.`);
+      setProblem(`Choose the ${origin ? "destination" : "origin"} from the suggestions or on the map.`);
       return;
     }
     setProblem("");
@@ -33,8 +37,17 @@ export function TripForm({ onSubmit, loading }: Props) {
 
   return (
     <form className="trip" onSubmit={submit}>
-      <PlaceInput label="Origin" value={origin} onChange={setOrigin} />
-      <PlaceInput label="Destination" value={destination} onChange={setDestination} />
+      {ENDPOINTS.map(({ key, label }) => (
+        <PlaceInput
+          key={key}
+          label={label}
+          value={places[key]}
+          onChange={(place) => setPlace(key, place)}
+          picking={picking === key}
+          onTogglePicking={() => setPicking(picking === key ? null : key)}
+          pickStatus={status[key]}
+        />
+      ))}
       <div className="field">
         <label htmlFor="departure">Departure (origin time)</label>
         <input

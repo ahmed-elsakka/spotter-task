@@ -7,8 +7,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .corridor import corridor_forecast
+from .exceptions import PlanningError
 from .providers import routing_provider, weather_provider
-from .serializers import CorridorRequestSerializer, PlanRequestSerializer, serialize_plan
+from .serializers import (
+    CorridorRequestSerializer,
+    PlanRequestSerializer,
+    PointSerializer,
+    serialize_plan,
+)
 from .service import plan_trip
 
 PLACE_CACHE_SECONDS = 24 * 60 * 60
@@ -32,6 +38,20 @@ class PlaceSearchView(APIView):
             places = [asdict(place) for place in routing_provider().search_places(query)]
             cache.set(key, places, PLACE_CACHE_SECONDS)
         return Response(places)
+
+
+class PlaceAtView(APIView):
+    """Name a point that was picked on the map."""
+
+    throttle_scope = "places"
+
+    def get(self, request):
+        point = PointSerializer(data=request.query_params)
+        point.is_valid(raise_exception=True)
+        place = routing_provider().place_at(**point.validated_data)
+        if place is None:
+            raise PlanningError("Pick a point in the United States, close to a road.")
+        return Response(asdict(place))
 
 
 class PlanView(APIView):

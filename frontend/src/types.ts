@@ -8,6 +8,9 @@ export interface Place {
   lon: number;
 }
 
+export type Endpoint = "origin" | "destination";
+export type Endpoints = Record<Endpoint, Place | null>;
+
 export interface TripRequest {
   origin: Place;
   destination: Place;
