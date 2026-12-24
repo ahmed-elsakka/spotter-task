@@ -7,6 +7,8 @@ import { RouteMap } from "./RouteMap";
 
 interface Props {
   endpoints: ReturnType<typeof useEndpoints>;
+  /** True from pressing Compare routes until the server answers. */
+  loading: boolean;
   plan: Plan | null;
   corridor: Corridor | null;
   corridorError: string;
@@ -18,7 +20,7 @@ interface Props {
 }
 
 /** Holds the slider position here, so that dragging it never re-renders the side panel. */
-export function MapPanel({ endpoints, plan, corridor, corridorError, onRetryCorridor, ...map }: Props) {
+export function MapPanel({ endpoints, loading, plan, corridor, corridorError, onRetryCorridor, ...map }: Props) {
   const [hour, setHour] = useState(0);
   const [layer, setLayer] = useState<HeatLayer>("risk");
   useEffect(() => setHour(0), [plan]);
@@ -68,6 +70,14 @@ export function MapPanel({ endpoints, plan, corridor, corridorError, onRetryCorr
           layer={layer}
           onLayer={setLayer}
         />
+      )}
+      {loading && (
+        <div className="map-loading" role="status">
+          <p>
+            <i className="spinner" aria-hidden="true" />
+            Finding routes and checking the weather…
+          </p>
+        </div>
       )}
     </main>
   );

@@ -116,6 +116,7 @@ export function App() {
       </aside>
       <MapPanel
         endpoints={endpoints}
+        loading={loading}
         plan={plan}
         corridor={corridor}
         corridorError={corridorError}
