@@ -13,6 +13,7 @@ class Place:
     label: str
     lat: float
     lon: float
+    country: str = ""  # two-letter code, or empty when unknown
 
 
 @dataclass

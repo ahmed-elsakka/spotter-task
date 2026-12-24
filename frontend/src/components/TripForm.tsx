@@ -31,6 +31,11 @@ export function TripForm({ endpoints, onSubmit, loading }: Props) {
       setProblem(`Choose the ${origin ? "destination" : "origin"} from the suggestions or on the map.`);
       return;
     }
+    // The country decides the size of truck to route.
+    if (origin.country === undefined || destination.country === undefined) {
+      setProblem("Still finding the address you picked. Try again in a moment.");
+      return;
+    }
     setProblem("");
     onSubmit({ origin, destination, departure, load_lb: Number(load), interval_miles: interval });
   }

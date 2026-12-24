@@ -18,6 +18,7 @@ class PointSerializer(serializers.Serializer):
 
 class PlaceSerializer(PointSerializer):
     label = serializers.CharField(max_length=200)
+    country = serializers.CharField(max_length=2, allow_blank=True, default="")
 
 
 class PlanRequestSerializer(serializers.Serializer):

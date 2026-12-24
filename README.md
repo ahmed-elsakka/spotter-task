@@ -40,9 +40,9 @@ cd frontend && npm test && npm run build
 
 ## How it works
 
-The origin and destination can be searched by name or picked on the map. A picked point is named with TomTom's reverse geocoding, and must be near a US address or road.
+The origin and destination can be searched by name or picked on the map. A picked point is named with TomTom's reverse geocoding, and must be on land near a road.
 
-1. **Routes** (`route_options.py`). TomTom is asked for truck routes with alternatives, using the size and gross weight of a 53 ft tractor-trailer. Routes that overlap another by 90% or take over 1.5 times as long as the fastest are dropped. If fewer than three remain, the app asks for routes through an area on each side of the fastest one. If there still aren't three, it says so.
+1. **Routes** (`route_options.py`). TomTom is asked for truck routes with alternatives, using the size and gross weight of a standard tractor-trailer for the origin's country. Routes that overlap another by 90% or take over 1.5 times as long as the fastest are dropped. If fewer than three remain, the app asks for routes through an area on each side of the fastest one. If there still aren't three, it says so.
 2. **Checkpoints** (`checkpoints.py`). Each route is sampled every 10, 25 or 50 miles, plus the destination. ETAs come from TomTom's time and distance progress along the route, not from an average speed.
 3. **Weather** (`providers/open_meteo.py`). Each checkpoint uses the forecast for the hour the truck arrives.
 4. **Risk** (`risk.py`). A checkpoint takes the worst level of wind, rain and snow, after the load rules.
@@ -61,13 +61,15 @@ The rules live only in `risk.py`. The API sends the thresholds for the current l
 | What are "Severe miles"? | Each checkpoint stands for the road halfway to its neighbors. Average risk is weighted by those miles, from 0 (Low) to 4 (No Travel). |
 | Wind or gusts? | Risk uses sustained wind. Gusts are shown for reference. |
 | Do close results count as different? | Miles are compared as whole numbers and average risk to two decimals. |
+| How big is the truck? | In the US, Canada and Mexico, a 53 ft trailer with an 80,000 lb gross limit. Elsewhere, a 16.5 m truck with a 40-tonne limit. The origin's country decides. |
 | Which time zone? | Departure is local to the origin. Each ETA is local to its checkpoint. |
 
 ## Limits
 
-- Coverage is the US, and trips must end within the 15-day forecast.
+- Trips can be anywhere TomTom has truck routes, and must end within the 15-day forecast. TomTom's truck data is less complete in some countries.
 - ETAs are driving time only, without required rest breaks.
-- Loads that would put the truck over 80,000 lb gross are routed at 80,000 lb. Permit routes are not checked.
+- Loads that would put the truck over its gross limit are routed at that limit. Permit routes are not checked.
+- Units are mph, inches and pounds everywhere, to match the brief's rules.
 - Long trips are sampled less often if the chosen interval would need over 350 forecasts. The app says when this happens.
 - The heatmap grid gets coarser as trips get longer, so its colors can differ slightly from a checkpoint's. The checkpoint is the more precise one.
 - This is a planning aid, not a replacement for official alerts.

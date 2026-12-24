@@ -87,9 +87,14 @@ TOMTOM_ROUTE = {
 }
 
 
-def tomtom_routes(load_lb=45_000, **kwargs):
+def tomtom_routes(load_lb=45_000, country="US", **kwargs):
     return TomTomProvider().routes(
-        (40.0, -100.0), (40.0, -99.8), datetime(2026, 1, 1, tzinfo=timezone.utc), load_lb, **kwargs
+        (40.0, -100.0),
+        (40.0, -99.8),
+        datetime(2026, 1, 1, tzinfo=timezone.utc),
+        load_lb,
+        country,
+        **kwargs,
     )
 
 
@@ -107,7 +112,7 @@ def test_tomtom_route(get, api_key):
     url, params = get.call_args.args[0], get.call_args.kwargs["params"]
     assert "circle(41.00000,-100.00000,5000)" in url
     assert params["travelMode"] == "truck"
-    assert params["vehicleWeight"] == 36287  # 45,000 lb load + 35,000 lb truck, in kg
+    assert params["vehicleWeight"] == 36287  # the 80,000 lb limit
 
 
 @patch("planner.providers.tomtom.requests.get")
@@ -126,21 +131,39 @@ def test_tomtom_failure_never_exposes_the_key(get, api_key, caplog):
 
 
 @pytest.mark.parametrize(
-    "addresses, label",
+    "country, load_lb, length, weight",
     [
-        (
-            [{"address": {"countryCode": "US", "freeformAddress": "Main St, Omaha"}}],
-            "Main St, Omaha",
-        ),
-        ([{"address": {"countryCode": "US"}}], "41.2000, -96.0000"),
-        ([{"address": {"countryCode": "CA", "freeformAddress": "Toronto"}}], None),
-        ([], None),
+        ("US", 10_000, 22.0, 20_412),
+        ("MX", 80_000, 22.0, 36_287),
+        ("DE", 10_000, 16.5, 19_536),
+        ("", 80_000, 16.5, 40_000),
     ],
 )
 @patch("planner.providers.tomtom.requests.get")
-def test_tomtom_place_at(get, api_key, addresses, label):
-    get.return_value = response(body={"addresses": addresses})
+def test_truck_size_follows_the_country(get, api_key, country, load_lb, length, weight):
+    get.return_value = response(body={"routes": [TOMTOM_ROUTE]})
+    tomtom_routes(load_lb, country)
+    params = get.call_args.kwargs["params"]
+    assert (params["vehicleLength"], params["vehicleWeight"]) == (length, weight)
+
+
+@pytest.mark.parametrize(
+    "address, label",
+    [
+        ({"countryCode": "US", "country": "United States", "freeformAddress": "Omaha"}, "Omaha"),
+        ({"countryCode": "FR", "country": "France", "freeformAddress": "Paris"}, "Paris, France"),
+        ({"countryCode": "BR"}, "41.2000, -96.0000"),
+    ],
+)
+@patch("planner.providers.tomtom.requests.get")
+def test_tomtom_place_at(get, api_key, address, label):
+    get.return_value = response(body={"addresses": [{"address": address}]})
     place = TomTomProvider().place_at(41.2, -96.0)
-    assert (place and place.label) == label
-    if place:
-        assert (place.lat, place.lon) == (41.2, -96.0)
+    assert (place.label, place.lat, place.lon) == (label, 41.2, -96.0)
+    assert place.country == address["countryCode"]
+
+
+@patch("planner.providers.tomtom.requests.get")
+def test_tomtom_place_at_sea(get, api_key):
+    get.return_value = response(body={"addresses": []})
+    assert TomTomProvider().place_at(30, -40) is None

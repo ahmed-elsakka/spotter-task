@@ -15,6 +15,7 @@ from .timezones import timezone_at
 
 FORECAST_LIMIT = timedelta(days=15)
 INTERVALS = (10, 25, 50)
+WIDER_INTERVALS = (100, 200)  # only for trips too long for the others
 # Open-Meteo's free tier counts each location as a call and allows 600 a minute.
 MAX_WEATHER_LOCATIONS = 350
 MIN_TRIP_MILES = 1
@@ -29,7 +30,7 @@ def plan_trip(origin, destination, departure_local, load_lb, interval, now=None)
     _check_departure(departure, now, timezone_at(*start))
 
     notices = []
-    found = find_routes(routing_provider(), start, end, departure, load_lb)
+    found = find_routes(routing_provider(), start, end, departure, load_lb, origin["country"])
     if len(found) < WANTED:
         count = (
             "Only one practical truck route exists"
@@ -68,7 +69,7 @@ def _check_departure(departure, now, origin_zone):
 
 def _sample(routes, departure, interval):
     """Build checkpoints, widening the interval if they would need too many forecasts."""
-    for candidate in (i for i in INTERVALS if i >= interval):
+    for candidate in (i for i in (*INTERVALS, *WIDER_INTERVALS) if i >= interval):
         results = [
             RouteResult(letter, route, build_checkpoints(route, departure, candidate))
             for letter, route in zip("ABC", routes)

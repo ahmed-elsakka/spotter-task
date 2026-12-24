@@ -12,16 +12,14 @@ SAME_ROUTE_OVERLAP = 0.9
 MAX_DETOUR = 1.5  # times the fastest duration
 
 
-def find_routes(provider, origin, destination, departure, load_lb):
-    candidates = provider.routes(origin, destination, departure, load_lb, alternatives=5)
+def find_routes(provider, *trip):
+    """`trip` is the origin, destination, departure, load and country that providers expect."""
+    candidates = provider.routes(*trip, alternatives=5)
     if not candidates:
         raise PlanningError("No truck route was found between these places.")
     chosen = pick_distinct(candidates)
     if len(chosen) < WANTED:
-        chosen = pick_distinct(
-            chosen
-            + _routes_via_detours(provider, chosen[0], origin, destination, departure, load_lb)
-        )
+        chosen = pick_distinct(chosen + _routes_via_detours(provider, chosen[0], *trip))
     return chosen
 
 

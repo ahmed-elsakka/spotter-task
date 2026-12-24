@@ -13,6 +13,15 @@ class Recommendation:
     reasons: list
 
 
+def whole(value):
+    """Round halves up, as the frontend does. Python's round() would turn 12.5 into 12."""
+    return int(value + 0.5)
+
+
+def whole_minutes(seconds):
+    return whole(whole(seconds) / 60)
+
+
 def ranking_key(result):
     """Lower is better, compared left to right.
 
@@ -20,11 +29,11 @@ def ranking_key(result):
     that a difference nobody would notice cannot outrank the next criterion.
     """
     return (
-        round(result.miles_at(Risk.NO_TRAVEL)),
-        round(result.miles_at(Risk.SEVERE)),
-        round(result.miles_at(Risk.HIGH)),
+        whole(result.miles_at(Risk.NO_TRAVEL)),
+        whole(result.miles_at(Risk.SEVERE)),
+        whole(result.miles_at(Risk.HIGH)),
         round(result.average_risk, 2),
-        round(result.route.duration_s / 60),
+        whole_minutes(result.route.duration_s),
     )
 
 
@@ -61,7 +70,7 @@ def _reasons(ranked, can_travel):
         reasons.append(_comparison(best, ranked[1]))
 
     fastest = min(ranked, key=lambda result: result.route.duration_s)
-    extra = round((best.route.duration_s - fastest.route.duration_s) / 60)
+    extra = whole_minutes(best.route.duration_s) - whole_minutes(fastest.route.duration_s)
     if extra > 0:
         reasons.append(
             f"It takes {format_minutes(extra)} longer than Route {fastest.id}, the fastest."
@@ -81,7 +90,7 @@ def _comparison(best, runner_up):
 
 
 def _miles(value):
-    return f"{max(1, round(value)):,} mi"
+    return f"{max(1, whole(value)):,} mi"
 
 
 def format_minutes(minutes):

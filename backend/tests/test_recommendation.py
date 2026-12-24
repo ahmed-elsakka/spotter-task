@@ -71,3 +71,9 @@ def test_explains_the_deciding_criterion_and_the_time_cost():
 
 def test_single_route():
     assert recommend([result("A", 5, low=10)]).reasons == []
+
+
+def test_numbers_match_the_rounding_on_the_route_cards():
+    a = result("A", 5, low=87.5, high=12.5)
+    b = result("B", 5, low=60, high=40)
+    assert recommend([a, b]).reasons[0] == "Fewer High miles than Route B: 13 mi against 40 mi."

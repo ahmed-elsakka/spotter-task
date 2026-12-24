@@ -6,6 +6,8 @@ export interface Place {
   label: string;
   lat: number;
   lon: number;
+  /** Two-letter code. Missing until the address of a point picked on the map is known. */
+  country?: string;
 }
 
 export type Endpoint = "origin" | "destination";

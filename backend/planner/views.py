@@ -50,7 +50,7 @@ class PlaceAtView(APIView):
         point.is_valid(raise_exception=True)
         place = routing_provider().place_at(**point.validated_data)
         if place is None:
-            raise PlanningError("Pick a point in the United States, close to a road.")
+            raise PlanningError("Pick a point on land, close to a road.")
         return Response(asdict(place))
 
 

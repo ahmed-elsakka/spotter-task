@@ -23,13 +23,13 @@ def test_detours_fill_missing_options_on_both_sides():
     provider.routes.side_effect = lambda *trip, via=None, alternatives=0: (
         [shifted(0)] if via is None else [north if via[0] > 40 else south]
     )
-    assert find_routes(provider, None, None, None, 0)[1:] == [north, south]
+    assert find_routes(provider, None, None, None, 0, "US")[1:] == [north, south]
 
 
 def test_failed_detours_keep_the_routes_already_found():
     provider = Mock()
     provider.routes.side_effect = [[shifted(0)], PlanningError(), PlanningError()]
-    assert len(find_routes(provider, None, None, None, 0)) == 1
+    assert len(find_routes(provider, None, None, None, 0, "US")) == 1
 
 
 def test_detour_areas_are_on_opposite_sides():

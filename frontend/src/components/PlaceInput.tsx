@@ -30,7 +30,7 @@ export function PlaceInput({ label, value, onChange, picking, onTogglePicking, p
         const found = await searchPlaces(text.trim(), controller.signal);
         setOptions(found);
         setActive(0);
-        setStatus(found.length ? "" : "No US places match. Try a city and state.");
+        setStatus(found.length ? "" : "No places match. Try adding the country.");
       } catch (error) {
         if (!controller.signal.aborted) setStatus((error as Error).message);
       }
@@ -83,7 +83,7 @@ export function PlaceInput({ label, value, onChange, picking, onTogglePicking, p
           aria-activedescendant={expanded ? `${id}-${active}` : undefined}
           aria-autocomplete="list"
           autoComplete="off"
-          placeholder="Search city, address or ZIP"
+          placeholder="Search city, address or postcode"
           required
           value={text}
           onChange={(event) => {

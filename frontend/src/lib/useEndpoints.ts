@@ -3,8 +3,8 @@ import type { Endpoint, Endpoints, Place } from "../types";
 import { placeAt } from "./api";
 
 const DEFAULTS: Endpoints = {
-  origin: { label: "Chicago, IL", lat: 41.87819, lon: -87.62979 },
-  destination: { label: "Denver, CO", lat: 39.73924, lon: -104.99025 },
+  origin: { label: "Chicago, IL", lat: 41.87819, lon: -87.62979, country: "US" },
+  destination: { label: "Denver, CO", lat: 39.73924, lon: -104.99025, country: "US" },
 };
 const NO_STATUS: Record<Endpoint, string> = { origin: "", destination: "" };
 
@@ -25,7 +25,7 @@ export function useEndpoints() {
   const pick = useCallback(
     async (endpoint: Endpoint, lat: number, lon: number) => {
       setPicking(null);
-      // The point is usable at once; its address replaces the coordinates when it arrives.
+      // Show the point at once; its address replaces the coordinates when it arrives.
       setPlace(endpoint, { label: `${lat.toFixed(4)}, ${lon.toFixed(4)}`, lat, lon });
       const { signal } = (lookups.current[endpoint] = new AbortController());
       setStatus((current) => ({ ...current, [endpoint]: "Finding the address…" }));

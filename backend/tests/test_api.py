@@ -7,7 +7,7 @@ from rest_framework.test import APIClient
 from planner import service
 from planner.corridor import MAX_NODES, build_grid
 
-CHICAGO = {"label": "Chicago, IL", "lat": 41.878, "lon": -87.63}
+CHICAGO = {"label": "Chicago, IL", "lat": 41.878, "lon": -87.63, "country": "US"}
 DENVER = {"label": "Denver, CO", "lat": 39.739, "lon": -104.99}
 
 
@@ -77,6 +77,32 @@ def test_bad_requests_get_a_readable_error(changes, status, message):
     assert message in response.json()["error"]
 
 
+@pytest.mark.parametrize(
+    "origin, destination, zone",
+    [
+        ((51.507, -0.128), (40.417, -3.704), "Europe/London"),
+        ((-33.869, 151.209), (-37.814, 144.963), "Australia/Sydney"),
+        ((-26.204, 28.047), (-33.925, 18.424), "Africa/Johannesburg"),
+    ],
+)
+def test_trips_outside_the_us(origin, destination, zone):
+    places = [{"label": "x", "lat": lat, "lon": lon} for lat, lon in (origin, destination)]
+    plan = post_plan(origin=places[0], destination=places[1]).json()
+    assert plan["timezone"] == zone
+    assert len(plan["routes"]) == 3
+    paths = [route["segments"][0]["coordinates"] for route in plan["routes"]]
+    assert APIClient().post("/api/corridor", {"paths": paths}, format="json").status_code == 200
+
+
+def test_very_long_trips_stay_within_the_weather_budget():
+    lisbon = {"label": "Lisbon", "lat": 38.722, "lon": -9.139}
+    vladivostok = {"label": "Vladivostok", "lat": 43.115, "lon": 131.886}
+    plan = post_plan(origin=lisbon, destination=vladivostok).json()
+    assert plan["interval_miles"] in service.WIDER_INTERVALS
+    points = {(c["lat"], c["lon"]) for route in plan["routes"] for c in route["checkpoints"]}
+    assert len(points) <= service.MAX_WEATHER_LOCATIONS + 10
+
+
 def test_live_mode_without_a_key_says_what_to_do(settings):
     settings.DATA_MODE, settings.TOMTOM_API_KEY = "live", ""
     response = post_plan()
@@ -91,7 +117,7 @@ def test_places():
 
 def test_place_at_names_a_point_on_the_map():
     place = APIClient().get("/api/places/at?lat=41.5&lon=-87.9").json()
-    assert place == {"label": "Near Chicago, IL", "lat": 41.5, "lon": -87.9}
+    assert place == {"label": "Near Chicago, IL", "lat": 41.5, "lon": -87.9, "country": "US"}
 
 
 @pytest.mark.parametrize(

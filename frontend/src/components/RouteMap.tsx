@@ -29,7 +29,7 @@ import { CheckpointDetails } from "./CheckpointDetails";
 
 setWorkerUrl(workerUrl);
 
-const CONTINENTAL_US: [[number, number], [number, number]] = [[-125, 24], [-66, 50]];
+const WORLD: [[number, number], [number, number]] = [[-130, -45], [155, 62]];
 
 interface Props {
   plan: Plan | null;
@@ -73,7 +73,7 @@ export function RouteMap({
       created = new MapLibre({
         container: container.current!,
         style,
-        bounds: CONTINENTAL_US,
+        bounds: WORLD,
         dragRotate: false,
         pitchWithRotate: false,
         attributionControl: { compact: true, customAttribution: '<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>' },
