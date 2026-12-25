@@ -69,7 +69,7 @@ export function App() {
     <div className="app">
       <aside className="panel">
         <header className="masthead">
-          <h1>Weather-aware truck routing</h1>
+          <h1>Weather-Aware Truck Routing</h1>
           <p>Three routes, checked against the forecast for when your truck gets there.</p>
         </header>
         <TripForm endpoints={endpoints} onSubmit={submit} loading={loading} />
