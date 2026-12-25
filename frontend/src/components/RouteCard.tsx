@@ -41,7 +41,7 @@ export const RouteCard = memo(function RouteCard({ route, recommended, selected,
           ))
         ) : (
           <span>
-            <RiskBadge risk="low" /> whole route
+            <RiskBadge risk="low" /> All checkpoints in this route
           </span>
         )}
       </span>
