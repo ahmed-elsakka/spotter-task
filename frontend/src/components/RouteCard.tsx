@@ -47,7 +47,9 @@ export const RouteCard = memo(function RouteCard({ route, recommended, selected,
       </span>
       <span className="card-foot">
         <span>Arrives {clock(arrival.eta, arrival.timezone)}</span>
-        <span>Average risk {route.average_risk.toFixed(2)} of 4</span>
+        <span>
+          Average risk <RiskBadge risk={route.average_risk_level} />
+        </span>
       </span>
     </button>
   );

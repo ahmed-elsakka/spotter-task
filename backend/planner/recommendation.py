@@ -41,7 +41,7 @@ CRITERIA = (
     ("No Travel miles", lambda value: f"{value:,} mi"),
     ("Severe miles", lambda value: f"{value:,} mi"),
     ("High miles", lambda value: f"{value:,} mi"),
-    ("average risk", lambda value: f"{value:.2f} of 4"),
+    ("average risk", lambda value: Risk.nearest(value).label),
     ("travel time", lambda value: format_minutes(value)),
 )
 
@@ -84,6 +84,8 @@ def _comparison(best, runner_up):
     """Name the first criterion that separates the best route from the next one."""
     for (name, show), ours, theirs in zip(CRITERIA, ranking_key(best), ranking_key(runner_up)):
         if ours != theirs:
+            if show(ours) == show(theirs):  # averages can differ within one level
+                return f"Lower {name} than Route {runner_up.id}, although both are {show(ours)}."
             word = "Shorter" if name == "travel time" else "Fewer" if "miles" in name else "Lower"
             return f"{word} {name} than Route {runner_up.id}: {show(ours)} against {show(theirs)}."
     return f"Route {runner_up.id} scores the same on every criterion."

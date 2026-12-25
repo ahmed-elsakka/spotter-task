@@ -44,7 +44,9 @@ export interface Route {
   distance_miles: number;
   duration_s: number;
   worst_risk: RiskKey;
+  /** 0 (Low) to 4 (No Travel). Routes are ranked on this, and shown as the nearest level. */
   average_risk: number;
+  average_risk_level: RiskKey;
   miles_by_risk: Record<RiskKey, number>;
   /** One line per checkpoint, in the same order. */
   segments: { risk: RiskKey; coordinates: LngLat[] }[];

@@ -77,6 +77,7 @@ def serialize_plan(plan):
 
 
 def _route(result, rank):
+    average_risk = round(result.average_risk, 2)
     return {
         "id": result.id,
         "rank": rank,
@@ -84,7 +85,8 @@ def _route(result, rank):
         "distance_miles": round(result.route.length_miles, 1),
         "duration_s": round(result.route.duration_s),
         "worst_risk": result.worst_risk.key,
-        "average_risk": round(result.average_risk, 2),
+        "average_risk": average_risk,
+        "average_risk_level": Risk.nearest(average_risk).key,
         "miles_by_risk": {risk.key: round(result.miles_at(risk), 1) for risk in Risk},
         "segments": [
             {"risk": risk.key, "coordinates": simplify(points)[:, ::-1].round(5).tolist()}

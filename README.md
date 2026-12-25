@@ -58,7 +58,8 @@ The rules live only in `risk.py`. The API sends the thresholds for the current l
 | Where does No Travel rank? | Below every route without it. If all routes have it, the app says "Do not depart". |
 | Which level gets a value on a shared edge? | The higher one: 0.25 in/hr of rain is High. Exactly 1.00 rain or 3.0 snow stays Severe, because No Travel is written as ">". |
 | What about gaps, such as 34.5 mph? | Each level runs up to the start of the next, so 34.5 is Moderate. |
-| What are "Severe miles"? | Each checkpoint stands for the road halfway to its neighbors. Average risk is weighted by those miles, from 0 (Low) to 4 (No Travel). |
+| What are "Severe miles"? | Each checkpoint stands for the road halfway to its neighbors. Average risk is weighted by those miles. |
+| How are levels averaged? | In equal steps from 0 (Low) to 4 (No Travel), because the brief gives no weights. Routes are ranked on the number, and the app shows the nearest level. |
 | Wind or gusts? | Risk uses sustained wind. Gusts are shown for reference. |
 | Do close results count as different? | Miles are compared as whole numbers and average risk to two decimals. |
 | How big is the truck? | In the US, Canada and Mexico, a 53 ft trailer with an 80,000 lb gross limit. Elsewhere, a 16.5 m truck with a 40-tonne limit. The origin's country decides. |

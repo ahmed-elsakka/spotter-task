@@ -15,6 +15,15 @@ class Risk(IntEnum):
     def key(self):
         return self.name.lower()
 
+    @property
+    def label(self):
+        return self.name.replace("_", " ").title()
+
+    @classmethod
+    def nearest(cls, average):
+        """The level closest to an average. Halfway counts as the higher level."""
+        return cls(int(average + 0.5))
+
 
 @dataclass(frozen=True)
 class Weather:

@@ -77,3 +77,15 @@ def test_numbers_match_the_rounding_on_the_route_cards():
     a = result("A", 5, low=87.5, high=12.5)
     b = result("B", 5, low=60, high=40)
     assert recommend([a, b]).reasons[0] == "Fewer High miles than Route B: 13 mi against 40 mi."
+
+
+def test_average_risk_is_explained_with_level_names():
+    calm = result("A", 6, low=90, moderate=10)
+    unsettled = result("B", 5, low=20, moderate=80)
+    slightly_calmer = result("C", 7, low=95, moderate=5)
+    assert recommend([calm, unsettled]).reasons[0] == (
+        "Lower average risk than Route B: Low against Moderate."
+    )
+    assert recommend([calm, slightly_calmer]).reasons[0] == (
+        "Lower average risk than Route A, although both are Low."
+    )

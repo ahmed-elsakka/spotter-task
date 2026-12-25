@@ -83,3 +83,18 @@ def test_raised_by_load_only_when_load_changes_the_overall_risk():
     windy_and_snowy = Weather(wind_mph=40, gust_mph=50, rain_in_hr=0, snow_in_hr=2.5)
     assert assess(windy, 45_000).raised_by_load
     assert not assess(windy_and_snowy, 45_000).raised_by_load
+
+
+@pytest.mark.parametrize(
+    "average, label",
+    [
+        (0, "Low"),
+        (0.49, "Low"),
+        (0.5, "Moderate"),
+        (1.5, "High"),
+        (2.6, "Severe"),
+        (4, "No Travel"),
+    ],
+)
+def test_average_is_shown_as_the_nearest_level(average, label):
+    assert Risk.nearest(average).label == label
