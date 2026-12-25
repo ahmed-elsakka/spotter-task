@@ -107,10 +107,6 @@ export function App() {
               ))}
             </section>
             <CheckpointList route={selected} interval={plan.interval_miles} focused={focused} onFocus={setFocused} />
-            <p className="footnote">
-              Arrival times are driving time only and leave out required rest breaks. Risk uses sustained wind, with
-              gusts shown for reference. Check official alerts before you leave.
-            </p>
           </div>
         )}
       </aside>

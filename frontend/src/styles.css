@@ -144,7 +144,6 @@ button { cursor: pointer; }
 .mile { width: 60px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .when { flex: 1; font-variant-numeric: tabular-nums; }
 .when small { display: flex; flex-wrap: wrap; column-gap: 10px; color: var(--muted); font-size: 0.8125rem; }
-.footnote { color: var(--muted); font-size: 0.875rem; }
 
 /* Map */
 .endpoint, .route-label {
